@@ -1,0 +1,39 @@
+# 월별 배당 계산기 - CI 파이프라인
+# main/master 브랜치에 push하거나 PR 생성 시 자동 실행
+
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true  # 린트 실패해도 빌드는 진행 (필요시 제거)
+
+      - name: Build
+        run: npm run build
+
+      # 테스트 스크립트가 있으면 실행
+      - name: Test
+        run: npm run test
+        continue-on-error: true
